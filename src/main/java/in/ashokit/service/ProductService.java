@@ -1,7 +1,8 @@
 package in.ashokit.service;
 
-import in.ashokit.entity.Post;
-import in.ashokit.repository.PostRepository;
+import in.ashokit.entity.Product;
+import in.ashokit.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -10,13 +11,13 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
-import java.util.UUID;
 
 @Service
-public class PostService {
+public class ProductService {
 
     private final S3Client s3Client;
-    private final PostRepository postRepository;
+
+    private final ProductRepository repository;
 
     @Value("${aws.s3.bucket-name}")
     private String bucketName;
@@ -24,22 +25,22 @@ public class PostService {
     @Value("${aws.region}")
     private String region;
 
-    public PostService(
+    public ProductService(
             S3Client s3Client,
-            PostRepository postRepository) {
+            ProductRepository repository) {
 
         this.s3Client = s3Client;
-        this.postRepository = postRepository;
+        this.repository = repository;
     }
 
-    public Post createPost(
-            String text,
+    public Product createProduct(
+            String name, Double price,
             MultipartFile image) throws IOException {
 
         // 1. Generate unique S3 object name
         String fileName = image.getOriginalFilename();
 
-        String objectKey = "posts/" + fileName;
+        String objectKey = "products/" + fileName;
 
         String objectUrl = "https://" + bucketName + ".s3." + region + ".amazonaws.com/" + objectKey;
 
@@ -61,11 +62,12 @@ public class PostService {
         );
 
         // 4. Save text + S3 objectUrl in RDS
-        Post post = new Post();
+        Product product = new Product();
 
-        post.setText(text);
-        post.setImageKey(objectUrl);
+        product.setName(name);
+        product.setPrice(price);
+        product.setImageUrl(objectUrl);
 
-        return postRepository.save(post);
+        return repository.save(product);
     }
 }

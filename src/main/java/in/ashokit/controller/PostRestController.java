@@ -1,7 +1,7 @@
 package in.ashokit.controller;
 
-import in.ashokit.entity.Post;
-import in.ashokit.service.PostService;
+import in.ashokit.entity.Product;
+import in.ashokit.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,18 +13,18 @@ import java.io.IOException;
 
 @RestController
 public class PostRestController {
-    private final PostService service;
+    private final ProductService service;
 
-    public PostRestController(PostService service) {
+    public PostRestController(ProductService service) {
         this.service = service;
     }
 
-    @PostMapping(value = "/post", consumes = "multipart/form-data")
-    public ResponseEntity<Post> create(@RequestParam("text")String text,
-                                       @RequestParam("image") MultipartFile image) {
+    @PostMapping(value = "/create", consumes = "multipart/form-data")
+    public ResponseEntity<Product> create(@RequestParam String name, @RequestParam Double price,
+                                          @RequestParam MultipartFile image) {
         try {
-            Post post = service.createPost(text, image);
-            return new ResponseEntity<>(post, HttpStatus.OK);
+            Product saved = service.createProduct(name,price, image);
+            return new ResponseEntity<>(saved, HttpStatus.OK);
         } catch (IOException e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }

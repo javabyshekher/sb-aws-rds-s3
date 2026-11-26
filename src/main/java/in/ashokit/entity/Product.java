@@ -6,19 +6,20 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "posts")
+@Table(name = "products")
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-public class Post {
+public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
-    private String text;
+    private String name;
 
-    @Column(name = "image_key", length = 500)
-    private String imageKey;
+    private Double price;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
 }
